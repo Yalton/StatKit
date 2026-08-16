@@ -14,6 +14,24 @@ Dependency-free, and Godot-free in fact — nothing here has `using Godot`.
 
 No `Log.cs`: nothing here logs.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/StatKit.git addons/StatKit
+```
+
+Or copy the folder into `res://addons/StatKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/StatKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## Setup
 
 No autoload, no scene. Copy/clone to `res://addons/StatKit/`.
