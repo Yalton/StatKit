@@ -1,0 +1,20 @@
+name: StatKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Stat modifiers: flat and percent bonuses, timed buffs and removal by source."
+replaces:
+  - "damage, armor or speed bonuses from gear and buffs"
+  - "timed buffs and debuffs that expire"
+  - "percent and flat stat modifiers stacking"
+  - "removing every bonus an item granted when unequipped"
+install: "git submodule add git@repo.billbert.co:artifactory/StatKit.git addons/StatKit"
+setup: []
+entry:
+  - "StatSheet"
+  - "StatSheet.Compute"
+  - "StatModifier.Flat"
+  - "StatModifier.Percent"
+liveness: "[StatKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../StatKit.demo -- --smoke"

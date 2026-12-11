@@ -11,30 +11,57 @@ Dependency-free, and Godot-free in fact — nothing here has `using Godot`.
 |------|------|
 | `StatModifier.cs` | `StatModifier` (with `Flat`/`Percent` factories) and `ExpiredModifier`. |
 | `StatSheet.cs` | `StatSheet` — the live modifier set and the folding maths. |
+| `KitLive.cs` | Prints the `[StatKit] live` marker once per process. |
 
-No `Log.cs`: nothing here logs.
+No `Log.cs`: the only output is the one-time liveness marker.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/StatKit.git addons/StatKit
+git submodule add git@repo.billbert.co:artifactory/StatKit.git addons/StatKit
 ```
 
-Or copy the folder into `res://addons/StatKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/StatKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/StatKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Give each character a `StatSheet`; you keep the
+base values and ask the sheet what they become:
+
+```csharp
+using Godot;
+using StatKit;
+
+public partial class Fighter : Node
+{
+    private const float BaseDamage = 10f;
+    private readonly StatSheet _stats = new();   // prints "[StatKit] live" once
+
+    public void EquipSword() =>
+        _stats.Add("sword_dmg", StatModifier.Percent("damage", 0.15f, source: "sword"));
+
+    public void Rage() =>
+        _stats.Add("rage", StatModifier.Percent("damage", 0.5f, "rage"), durationSeconds: 6f);
+
+    public override void _Process(double delta)
+    {
+        foreach (var expired in _stats.Tick(delta))
+            GD.Print($"{expired.StatName} changed");
+    }
+
+    public float Damage => _stats.Compute("damage", BaseDamage);
+}
+```
+
+Running the game prints `[StatKit] live` once, when the first `StatSheet` is
+created. The kit has no Godot dependency, so it writes the marker with
+`System.Console.WriteLine`, which lands on the same stdout as `GD.Print`.
 
 ## Setup
 
-No autoload, no scene. Copy/clone to `res://addons/StatKit/`.
+No autoload, no scene. Install the submodule (see Install).
 
 Stat names are caller-defined strings. **The sheet holds no stats of its own** —
 you keep the base values, it tells you what they become. That inversion is why one

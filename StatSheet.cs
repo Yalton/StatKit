@@ -17,6 +17,9 @@ namespace StatKit;
 /// </remarks>
 public sealed class StatSheet
 {
+    /// <summary>Creates one. The first kit object in a process prints the liveness marker.</summary>
+    public StatSheet() => KitLive.Announce();
+
     private readonly Dictionary<string, StatModifier> _modifiers = new(StringComparer.Ordinal);
     private readonly Dictionary<string, float> _remaining = new(StringComparer.Ordinal);
 
